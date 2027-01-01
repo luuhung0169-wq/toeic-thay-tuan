@@ -6407,8 +6407,218 @@ setInterval(()=>{
     getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
   import {
-    getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs, serverTimestamp, increment
+    getFirestore, doc, setDoc, getDoc, collection, query, where, getDocs,
+    orderBy, limit, serverTimestamp, increment
   } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+  const ADMIN_EMAIL = "bductuan36@gmail.com";
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    appId: "YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  const authGate = document.getElementById("auth-gate");
+  const userBar = document.getElementById("user-bar");
+  const userInfo = document.getElementById("user-info");
+  const btnLogin = document.getElementById("btn-google-login");
+  const btnLogout = document.getElementById("btn-logout");
+  const btnToggleAdmin = document.getElementById("btn-toggle-admin");
+  const adminPanel = document.getElementById("admin-attendance-panel");
+  const dateInput = document.getElementById("admin-date-filter");
+  const tbody = document.getElementById("admin-attendance-body");
+  const authError = document.getElementById("auth-error");
+
+  function getVietnamDateStr(d = new Date()) {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(d);
+  }
+
+  if (dateInput) dateInput.value = getVietnamDateStr();
+
+  btnLogin?.addEventListener("click", async () => {
+    authError.textContent = "";
+    try {
+      await signInWithPopup(auth, provider);
+    } catch (err) {
+      authError.textContent = "Đăng nhập thất bại: " + err.message;
+    }
+  });
+
+  btnLogout?.addEventListener("click", () => signOut(auth));
+
+  async function recordDailyAttendance(user) {
+    const dateVn = getVietnamDateStr();
+    const attRef = doc(db, "attendance", `${dateVn}_${user.uid}`);
+    const snap = await getDoc(attRef);
+
+    await setDoc(doc(db, "users", user.uid), {
+      uid: user.uid,
+      email: user.email,
+      displayName: user.displayName || "",
+      lastLoginDateVn: dateVn,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    if (!snap.exists()) {
+      await setDoc(attRef, {
+        uid: user.uid,
+        email: user.email,
+        displayName: user.displayName || "",
+        dateVn,
+        firstLoginAt: serverTimestamp(),
+        lastSeenAt: serverTimestamp(),
+        sessionsCount: 1
+      });
+    } else {
+      await setDoc(attRef, {
+        lastSeenAt: serverTimestamp(),
+        sessionsCount: increment(1)
+      }, { merge: true });
+    }
+  }
+
+  let latestRows = [];
+
+  async function loadAttendanceByDate(dateVn) {
+    const q = query(collection(db, "attendance"), where("dateVn", "==", dateVn));
+    const snapshot = await getDocs(q);
+    latestRows = [];
+    snapshot.forEach((d) => latestRows.push(d.data()));
+    latestRows.sort((a, b) => (a.email || "").localeCompare(b.email || ""));
+
+    tbody.innerHTML = latestRows.length
+      ? latestRows.map((r) => `
+          <tr>
+            <td>${r.dateVn || ""}</td>
+            <td>${r.email || ""}</td>
+            <td>${r.displayName || ""}</td>
+            <td>${r.firstLoginAt?.toDate ? r.firstLoginAt.toDate().toLocaleString("vi-VN") : ""}</td>
+            <td>${r.lastSeenAt?.toDate ? r.lastSeenAt.toDate().toLocaleString("vi-VN") : ""}</td>
+            <td>${r.sessionsCount || 1}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="6" style="text-align:center;">Chưa có ai đăng nhập ngày ${dateVn}</td></tr>`;
+  }
+
+  document.getElementById("btn-load-attendance")?.addEventListener("click", () => {
+    loadAttendanceByDate(dateInput.value);
+  });
+
+  btnToggleAdmin?.addEventListener("click", () => {
+    const show = adminPanel.style.display === "none";
+    adminPanel.style.display = show ? "block" : "none";
+    if (show) loadAttendanceByDate(dateInput.value);
+  });
+
+  document.getElementById("btn-export-csv")?.addEventListener("click", () => {
+    const headers = ["dateVn", "email", "displayName", "sessionsCount"];
+    const lines = [
+      headers.join(","),
+      ...latestRows.map((r) => headers.map((h) => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","))
+    ];
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `diem-danh-${dateInput.value}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  async function syncStudentScore({
+    scoreDelta = 0,
+    totalScore = null,
+    completedDays = null,
+    plantStage = null,
+    farmSummary = null
+  } = {}) {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const dateVn = getVietnamDateStr();
+    const displayName = user.displayName || user.email.split("@")[0];
+    const progressRef = doc(db, "progress", user.uid);
+    const lbRef = doc(db, "leaderboard", user.uid);
+
+    const progressSnap = await getDoc(progressRef);
+    const currentScore = progressSnap.exists() ? Number(progressSnap.data().score || 0) : 0;
+    const nextScore = typeof totalScore === "number" ? totalScore : currentScore + Number(scoreDelta || 0);
+
+    await setDoc(progressRef, {
+      uid: user.uid,
+      email: user.email,
+      displayName,
+      score: nextScore,
+      completedDays: completedDays ?? (progressSnap.data()?.completedDays || 0),
+      plantStage: plantStage ?? (progressSnap.data()?.plantStage || ""),
+      farmSummary: farmSummary ?? (progressSnap.data()?.farmSummary || null),
+      lastActiveDateVn: dateVn,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+
+    await setDoc(lbRef, {
+      uid: user.uid,
+      displayName,
+      score: nextScore,
+      completedDays: completedDays ?? (progressSnap.data()?.completedDays || 0),
+      plantStage: plantStage ?? (progressSnap.data()?.plantStage || ""),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+  }
+
+  async function loadLeaderboard(targetElementId = "leaderboard-body") {
+    const el = document.getElementById(targetElementId);
+    if (!el) return;
+    const q = query(collection(db, "leaderboard"), orderBy("score", "desc"), limit(50));
+    const snap = await getDocs(q);
+    const rows = [];
+    snap.forEach((d) => rows.push(d.data()));
+
+    el.innerHTML = rows.length
+      ? rows.map((r, i) => `
+          <tr>
+            <td>#${i + 1}</td>
+            <td>${r.displayName || "Học viên"}</td>
+            <td>${r.score ?? 0}</td>
+            <td>${r.completedDays ?? 0}</td>
+          </tr>
+        `).join("")
+      : `<tr><td colspan="4" style="text-align:center;">Chưa có dữ liệu xếp hạng</td></tr>`;
+  }
+
+  window.ttSyncScore = syncStudentScore;
+  window.ttLoadLeaderboard = loadLeaderboard;
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      authGate.style.display = "flex";
+      userBar.style.display = "none";
+      adminPanel.style.display = "none";
+      return;
+    }
+    authGate.style.display = "none";
+    userBar.style.display = "flex";
+    userInfo.textContent = `Đã đăng nhập: ${user.email}`;
+    const isAdmin = user.email === ADMIN_EMAIL;
+    btnToggleAdmin.style.display = isAdmin ? "inline-block" : "none";
+
+    try {
+      await recordDailyAttendance(user);
+      await loadLeaderboard();
+    } catch (e) {
+      console.error("Lỗi ghi điểm danh:", e);
+    }
+  });
+</script>
 
   const ADMIN_EMAIL = "bductuan36@gmail.com";
   const firebaseConfig = {
