@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TOEIC Thầy Tuấn | Luyện Thi TOEIC & Từ Vựng Tương Tác</title>
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#163273',
+                            900: '#0f2557',
+                        },
+                        royal: '#1e40af',
+                        amberGold: '#f59e0b',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ========== 3D FLASHCARD ========== */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.is-flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* ========== 2D GAME ANIMATIONS ========== */
+        @keyframes popIn {
+            0% { transform: scale(0.75); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shakeX {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shakeX 0.38s ease-in-out;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.2s ease-in-out infinite;
+        }
+
+        /* Baamboozle box hover */
+        .baam-tile {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+        }
+        .baam-tile:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.03);
+        }
+
+        /* Kahoot timer bar gradient */
+        .timer-gradient {
+            background: linear-gradient(90deg, #10b981 0%, #f59e0b 55%, #ef4444 100%);
+        }
+
+        /* Falling bubble button */
+        .falling-bubble {
+            position: absolute;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.1s ease;
+        }
+        .falling-bubble:hover {
+            transform: scale(1.08);
+        }
+    </style>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 antialiased selection:bg-blue-200 selection:text-navy-900">
+
+    <!-- Pure HTML5 Canvas for Confetti Celebrations -->
+    <canvas id="confetti-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-[100]"></canvas>
+
+    <!-- ================= STICKY NAVBAR ================= -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Brand Logo -->
+                <a href="#gioi-thieu" class="flex items-center gap-2.5 group shrink-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 to-royal flex items-center justify-center text-white font-extrabold text-xl shadow-md group-hover:scale-105 transition-transform">
+                        T
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-extrabold text-lg md:text-xl text-navy-900 leading-tight">TOEIC Thầy Tuấn</span>
+                        <span class="text-[11px] font-semibold text-amberGold tracking-wide">toeictuanh.id.vn</span>
+                    </div>
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center gap-1 lg:gap-2">
+                    <a href="#gioi-thieu" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-royal hover:bg-blue-50 transition">Giới thiệu</a>
+                    <a href="#hoc-vien" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-royal hover:bg-blue-50 transition">Học viên</a>
+                    <a href="#tu-vung" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-royal hover:bg-blue-50 transition">Ôn từ vựng</a>
+                    <a href="#minigame" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-royal hover:bg-blue-50 transition">Mini-game</a>
+                    <a href="#lien-he" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:text-royal hover:bg-blue-50 transition">Liên hệ</a>
+                </nav>
+
+                <!-- Right Controls: Sound Toggle + Mobile Menu -->
+                <div class="flex items-center gap-2">
+                    <button id="btn-sound-toggle" type="button" aria-label="Bật tắt âm thanh game" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-navy-900 transition">
+                        <span id="sound-icon-on">
+                            <svg class="w-4 h-4 text-royal" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/></svg>
+                        </span>
+                        <span id="sound-icon-off" class="hidden">
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+                        </span>
+                        <span id="sound-label" class="hidden sm:inline">Âm: BẬT</span>
+                    </button>
+
+                    <button id="btn-mobile-menu" type="button" aria-label="Mở menu" class="md:hidden p-2 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-200 px-4 py-3 space-y-1 shadow-lg">
+            <a href="#gioi-thieu" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-blue-50 hover:text-royal">Giới thiệu</a>
+            <a href="#hoc-vien" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-blue-50 hover:text-royal">Học viên</a>
+            <a href="#tu-vung" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-blue-50 hover:text-royal">Ôn từ vựng</a>
+            <a href="#minigame" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-semibold text-slate-700 hover:bg-blue-50 hover:text-royal">Mini-game</a>
+            <a href="#lien-he" class="mobile-nav-link block px-3 py-2.5 rounded-xl text-base font-bold text-center text-white bg-navy-900 hover:bg-royal mt-2">Liên hệ</a>
+        </div>
+    </header>
+
+    <!-- ================= SECTION 1: HERO & GIỚI THIỆU THẦY TUẤN (DUY NHẤT) ================= -->
+    <section id="gioi-thieu" class="relative overflow-hidden bg-gradient-to-br from-navy-900 via-[#163273] to-royal text-white">
+        <!-- Decorative soft shapes -->
+        <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amberGold/15 blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-blue-400/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+            <!-- Hero Top Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-14">
+                <!-- Left Copy -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-amber-300 text-xs sm:text-sm font-semibold mb-5">
+                        <span class="w-2 h-2 rounded-full bg-amberGold animate-pulse"></span>
+                        Nền tảng học tập chính thức • toeictuanh.id.vn
+                    </span>
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.15] mb-5">
+                        Chinh phục TOEIC cùng <span class="text-amberGold">Thầy Tuấn</span>
+                    </h1>
+                    <p class="text-base sm:text-lg text-blue-100 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
+                        Phương pháp học thực chiến, dễ hiểu dành cho sinh viên và người đi làm. Luyện vững nền tảng ngữ pháp, ghi nhớ từ vựng qua Flashcard 3D phát âm chuẩn và bứt phá phản xạ cùng Mini-game 2D cực vui.
+                    </p>
+                    <div class="flex flex-wrap justify-center lg:justify-start gap-3 sm:gap-4">
+                        <a href="#tu-vung" class="px-6 sm:px-7 py-3.5 rounded-2xl bg-amberGold hover:bg-amber-400 text-navy-900 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                            Ôn từ vựng ngay
+                        </a>
+                        <a href="#minigame" class="px-6 sm:px-7 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-bold text-sm sm:text-base transition transform hover:-translate-y-0.5 inline-flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            Chơi Mini-game
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Portrait Frame -->
+                <div class="lg:col-span-5 flex justify-center">
+                    <div class="relative w-64 sm:w-72 md:w-80 aspect-[4/5] rounded-3xl p-2 bg-gradient-to-br from-amberGold via-white/30 to-blue-300 shadow-2xl">
+                        <!-- Thay ảnh chân dung tại đây -->
+                        <div class="w-full h-full rounded-[20px] bg-slate-100/95 text-slate-500 flex flex-col items-center justify-center p-6 text-center border-2 border-dashed border-navy-900/20 overflow-hidden">
+                            <div class="w-20 h-20 rounded-full bg-navy-900/10 flex items-center justify-center mb-3 text-navy-900">
+                                <svg class="w-11 h-11" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                            </div>
+                            <p class="font-bold text-navy-900 text-base">Thầy Tuấn</p>
+                            <p class="text-xs text-slate-500 mt-1">Khung chèn ảnh chân dung</p>
+                            <p class="text-[11px] text-slate-400 mt-2">(Thay thẻ div này bằng thẻ &lt;img&gt;)</p>
+                        </div>
+                        <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap px-4 py-1.5 rounded-full bg-navy-900 border-2 border-amberGold text-white text-xs font-extrabold shadow-lg">
+                            GV. Luyện thi TOEIC & Giao tiếp
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7 Highlight Cards inside the SAME #gioi-thieu section -->
+            <div class="pt-4">
+                <div class="text-center mb-8">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">Các điểm nổi bật của Thầy Tuấn</h2>
+                    <div class="w-16 h-1 bg-amberGold mx-auto mt-3 rounded-full"></div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Card 1 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition">
+                        <div class="w-10 h-10 rounded-xl bg-amberGold/20 text-amber-300 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-white text-base leading-snug">Tốt nghiệp ngành Sư phạm tiếng Anh</h3>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-white text-base leading-snug">Có chứng chỉ giảng dạy</h3>
+                    </div>
+
+                    <!-- Card 3 (Spans 2 cols on lg for balanced 4-col grid) -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition sm:col-span-2 lg:col-span-2">
+                        <div class="w-10 h-10 rounded-xl bg-blue-300/20 text-blue-200 flex items-center justify-center mb-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-white text-base leading-snug">6 năm kinh nghiệm</h3>
+                        <p class="text-sm text-blue-100 mt-1">Giảng dạy giao tiếp, TOEIC &amp; mất gốc cho sinh viên, người đi làm.</p>
+                    </div>
+
+                    <!-- Card 4 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-amberGold text-navy-900 font-extrabold text-sm flex items-center justify-center shrink-0">900+</div>
+                        <h3 class="font-extrabold text-white text-lg">TOEIC 900+</h3>
+                    </div>
+
+                    <!-- Card 5 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-white text-navy-900 font-extrabold text-sm flex items-center justify-center shrink-0">7.5</div>
+                        <h3 class="font-extrabold text-white text-lg">IELTS 7.5</h3>
+                    </div>
+
+                    <!-- Card 6 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-rose-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0">N3</div>
+                        <h3 class="font-extrabold text-white text-lg">Tiếng Nhật N3</h3>
+                    </div>
+
+                    <!-- Card 7 -->
+                    <div class="bg-white/10 backdrop-blur-md border border-white/20 rounded-2xl p-5 hover:bg-white/15 transition flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-sky-400/25 text-sky-200 flex items-center justify-center shrink-0">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <h3 class="font-bold text-white text-sm sm:text-base leading-snug">Từng tham gia khóa học ở Bắc Kinh, Đài Loan</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 2: CÁC HỌC VIÊN ĐÃ ĐẠT TOEIC ================= -->
+    <section id="hoc-vien" class="py-16 md:py-24 bg-[#f8fafc]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="text-amberGold font-bold text-sm uppercase tracking-wider">Thành tích thực tế</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-navy-900 mt-2">Các học viên đã đạt TOEIC</h2>
+                <p class="text-slate-600 mt-2 italic font-medium">Bảng vàng học viên đạt TOEIC điểm số cao</p>
+                <div class="w-16 h-1.5 bg-royal mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Student Card 1 -->
+                <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition p-4 flex flex-col">
+                    <div class="student-msg-frame aspect-[3/4] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-royal transition overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer mb-4" data-caption="Học viên Minh Anh - TOEIC 785">
+                        <!-- Thay thẻ div này bằng <img src="link-anh-tin-nhan.jpg" alt="Tin nhắn học viên" class="w-full h-full object-cover" /> -->
+                        <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        <p class="text-sm font-semibold text-slate-500">Khung chèn ảnh tin nhắn học viên</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Bấm để xem phóng to khi có ảnh</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 class="font-bold text-navy-900 text-base truncate">Học viên Minh Anh</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-amberGold text-navy-900 font-extrabold text-xs shrink-0">TOEIC 785</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Tăng +250 điểm sau 2 tháng</p>
+                </article>
+
+                <!-- Student Card 2 -->
+                <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition p-4 flex flex-col">
+                    <div class="student-msg-frame aspect-[3/4] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-royal transition overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer mb-4" data-caption="Học viên Gia Bảo - TOEIC 650">
+                        <!-- Thay thẻ div này bằng <img src="link-anh-tin-nhan.jpg" alt="Tin nhắn học viên" class="w-full h-full object-cover" /> -->
+                        <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        <p class="text-sm font-semibold text-slate-500">Khung chèn ảnh tin nhắn học viên</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Bấm để xem phóng to khi có ảnh</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 class="font-bold text-navy-900 text-base truncate">Học viên Gia Bảo</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-royal text-white font-extrabold text-xs shrink-0">TOEIC 650</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Đạt chuẩn đầu ra đại học đúng hạn</p>
+                </article>
+
+                <!-- Student Card 3 -->
+                <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition p-4 flex flex-col">
+                    <div class="student-msg-frame aspect-[3/4] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-royal transition overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer mb-4" data-caption="Học viên Thảo Vy - TOEIC 820">
+                        <!-- Thay thẻ div này bằng <img src="link-anh-tin-nhan.jpg" alt="Tin nhắn học viên" class="w-full h-full object-cover" /> -->
+                        <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        <p class="text-sm font-semibold text-slate-500">Khung chèn ảnh tin nhắn học viên</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Bấm để xem phóng to khi có ảnh</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 class="font-bold text-navy-900 text-base truncate">Học viên Thảo Vy</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-navy-900 text-white font-extrabold text-xs shrink-0">TOEIC 820</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Vượt mục tiêu +120 điểm</p>
+                </article>
+
+                <!-- Student Card 4 -->
+                <article class="bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-lg transition p-4 flex flex-col">
+                    <div class="student-msg-frame aspect-[3/4] w-full rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 hover:border-royal transition overflow-hidden flex flex-col items-center justify-center p-4 text-center cursor-pointer mb-4" data-caption="Học viên Hoàng Nam - TOEIC 710">
+                        <!-- Thay thẻ div này bằng <img src="link-anh-tin-nhan.jpg" alt="Tin nhắn học viên" class="w-full h-full object-cover" /> -->
+                        <svg class="w-10 h-10 text-slate-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                        <p class="text-sm font-semibold text-slate-500">Khung chèn ảnh tin nhắn học viên</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Bấm để xem phóng to khi có ảnh</p>
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <h3 class="font-bold text-navy-900 text-base truncate">Học viên Hoàng Nam</h3>
+                        <span class="px-2.5 py-1 rounded-full bg-amberGold text-navy-900 font-extrabold text-xs shrink-0">TOEIC 710</span>
+                    </div>
+                    <p class="text-xs text-slate-600">Từ mất gốc lên 710 trong 3 tháng</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lightbox Modal for Student Message Screenshots -->
+    <div id="lightbox-modal" class="hidden fixed inset-0 z-[90] bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="relative bg-white rounded-3xl max-w-lg w-full p-4 shadow-2xl animate-pop-in">
+            <button id="btn-close-lightbox" type="button" aria-label="Đóng" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">✕</button>
+            <div id="lightbox-content" class="mt-6 mb-3 flex items-center justify-center rounded-2xl overflow-hidden bg-slate-50 min-h-[260px] p-4 text-center"></div>
+            <p id="lightbox-caption" class="text-center font-bold text-navy-900 text-sm"></p>
+        </div>
+    </div>
+
+    <!-- ================= SECTION 3: ÔN LUYỆN TỪ VỰNG ================= -->
+    <section id="tu-vung" class="py-16 md:py-24 bg-white border-t border-slate-200">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-royal font-bold text-sm uppercase tracking-wider">Flashcard 3D &amp; Phát âm chuẩn</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-navy-900 mt-2">Ôn luyện từ vựng</h2>
+                <div class="w-16 h-1.5 bg-amberGold mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- Topic Filters + Mastered Counter -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-8">
+                <div class="flex flex-wrap justify-center gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                    <button type="button" data-topic="all" class="vocab-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white shadow-sm transition">Tất cả (12)</button>
+                    <button type="button" data-topic="office" class="vocab-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-navy-900 transition">Office Tasks (6)</button>
+                    <button type="button" data-topic="business" class="vocab-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-navy-900 transition">Business &amp; Travel (6)</button>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-bold">
+                    <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    Đã thuộc: <span id="vocab-mastered-count">0</span> / <span id="vocab-total-all">12</span>
+                </div>
+            </div>
+
+            <!-- 3D Flip Flashcard Container -->
+            <div class="max-w-xl mx-auto">
+                <div id="flashcard" class="flip-card perspective-1000 h-80 sm:h-96 cursor-pointer select-none">
+                    <div class="flip-inner">
+                        <!-- Front Face -->
+                        <div class="flip-face bg-gradient-to-br from-navy-900 to-royal text-white rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between border border-blue-800">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-topic-badge" class="px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold uppercase tracking-wider">Office Tasks</span>
+                                <span id="fc-mastered-badge" class="hidden px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-bold">Đã thuộc ✓</span>
+                            </div>
+
+                            <div class="text-center my-auto">
+                                <p id="fc-word" class="text-4xl sm:text-5xl font-extrabold tracking-tight">finish</p>
+                                <p id="fc-pos" class="text-blue-200 text-sm font-semibold mt-2">(v) • động từ</p>
+                                <p id="fc-ipa" class="text-amber-300 text-lg font-medium mt-1">/ˈfɪn.ɪʃ/</p>
+                                <button id="btn-fc-speak" type="button" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white text-navy-900 hover:bg-amberGold font-bold text-sm shadow transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+                                    Nghe phát âm
+                                </button>
+                            </div>
+
+                            <p class="text-center text-xs text-blue-200/80">Chạm vào thẻ để lật xem nghĩa tiếng Việt &amp; ví dụ</p>
+                        </div>
+
+                        <!-- Back Face -->
+                        <div class="flip-face flip-back bg-slate-50 border-2 border-royal rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span id="fc-word-small" class="font-extrabold text-royal text-lg">finish</span>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Nghĩa &amp; Ví dụ</span>
+                            </div>
+
+                            <div class="my-auto text-center">
+                                <p id="fc-meaning" class="text-3xl sm:text-4xl font-extrabold text-navy-900 mb-6">hoàn thành</p>
+                                <div class="text-left space-y-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                                    <p class="text-sm text-slate-700 leading-relaxed"><span class="font-bold text-royal">Ex 1:</span> <span id="fc-ex1"></span></p>
+                                    <p class="text-sm text-slate-700 leading-relaxed"><span class="font-bold text-royal">Ex 2:</span> <span id="fc-ex2"></span></p>
+                                </div>
+                            </div>
+
+                            <p class="text-center text-xs text-slate-400">Chạm vào thẻ để quay lại mặt trước</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Flashcard Controls -->
+                <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+                    <button id="btn-fc-prev" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-sm transition inline-flex items-center gap-1.5">
+                        ← Từ trước
+                    </button>
+
+                    <span id="fc-progress" class="font-extrabold text-navy-900 text-sm">1 / 12</span>
+
+                    <button id="btn-fc-next" type="button" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-royal text-white font-bold text-sm transition inline-flex items-center gap-1.5">
+                        Từ tiếp →
+                    </button>
+                </div>
+
+                <div class="mt-3 flex flex-wrap justify-center gap-3">
+                    <button id="btn-fc-flip" type="button" class="px-5 py-2.5 rounded-xl border border-royal text-royal hover:bg-blue-50 font-bold text-sm transition">
+                        Lật thẻ
+                    </button>
+                    <button id="btn-fc-master" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition">
+                        Đánh dấu đã thuộc
+                    </button>
+                    <button id="btn-toggle-vocab-list" type="button" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+                        Hiện danh sách từ vựng
+                    </button>
+                </div>
+            </div>
+
+            <!-- Toggleable Vocabulary Grid List -->
+            <div id="vocab-list-panel" class="hidden mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 4: KHU VỰC MINI-GAME 2D ================= -->
+    <section id="minigame" class="py-16 md:py-24 bg-[#f8fafc] border-t border-slate-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-amberGold font-bold text-sm uppercase tracking-wider">Tương tác 2D trực tiếp</span>
+                <h2 class="text-3xl md:text-4xl font-extrabold text-navy-900 mt-2">Khu vực Mini-game</h2>
+                <p class="text-slate-600 mt-2 italic">Học mà chơi — Luyện phản xạ từ vựng TOEIC cực vui cùng 2D animation</p>
+                <div class="w-16 h-1.5 bg-royal mx-auto mt-4 rounded-full"></div>
+            </div>
+
+            <!-- Game Selector Tabs -->
+            <div class="flex flex-wrap justify-center gap-2 sm:gap-3 mb-8">
+                <button type="button" data-game="baam" class="game-tab-btn px-5 py-3 rounded-2xl text-sm font-extrabold bg-navy-900 text-white shadow-md transition">
+                    1. Đấu Trường Baamboozle
+                </button>
+                <button type="button" data-game="kahoot" class="game-tab-btn px-5 py-3 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-royal transition">
+                    2. Kahoot Speed Quiz
+                </button>
+                <button type="button" data-game="catcher" class="game-tab-btn px-5 py-3 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-royal transition">
+                    3. Hứng Từ Rơi 2D
+                </button>
+            </div>
+
+            <!-- GAME 1: ĐẤU TRƯỜNG BAAMBOOZLE -->
+            <div id="game-panel-baam" class="bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-8 max-w-4xl mx-auto">
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 items-center mb-6">
+                    <div id="baam-card-a" class="p-4 rounded-2xl border-4 border-royal bg-blue-50 text-center transition">
+                        <p class="text-xs font-extrabold uppercase text-royal">Đội A</p>
+                        <p id="baam-score-a" class="text-3xl font-extrabold text-navy-900">0</p>
+                    </div>
+                    <div class="hidden sm:flex flex-col items-center">
+                        <span id="baam-turn-pill" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">Lượt: Đội A</span>
+                        <button id="btn-baam-reset" type="button" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-royal text-white text-xs font-bold transition">Chơi lại</button>
+                    </div>
+                    <div id="baam-card-b" class="p-4 rounded-2xl border-2 border-slate-200 bg-rose-50 text-center transition">
+                        <p class="text-xs font-extrabold uppercase text-rose-600">Đội B</p>
+                        <p id="baam-score-b" class="text-3xl font-extrabold text-rose-700">0</p>
+                    </div>
+                </div>
+                <div class="sm:hidden flex items-center justify-between mb-4">
+                    <span id="baam-turn-pill-mobile" class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">Lượt: Đội A</span>
+                    <button id="btn-baam-reset-mobile" type="button" class="px-4 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-bold">Chơi lại</button>
+                </div>
+
+                <!-- 8 Animated Mystery Boxes -->
+                <div id="baam-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+
+                <!-- Revealed Question / Powerup Area -->
+                <div id="baam-stage" class="hidden mt-6 p-6 rounded-2xl bg-gradient-to-br from-navy-900 to-royal text-white shadow-xl animate-pop-in">
+                    <span id="baam-stage-badge" class="inline-block px-3 py-1 rounded-full bg-amberGold text-navy-900 text-xs font-extrabold uppercase mb-3">Câu hỏi</span>
+                    <h3 id="baam-stage-title" class="text-xl sm:text-2xl font-extrabold mb-2 leading-snug"></h3>
+                    <p id="baam-stage-answer" class="hidden text-emerald-300 font-bold text-base mb-4 bg-white/10 px-4 py-2 rounded-xl"></p>
+
+                    <div id="baam-stage-actions" class="flex flex-wrap gap-3 mt-4">
+                        <button id="btn-baam-reveal" type="button" class="px-5 py-2.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-sm transition">Xem đáp án</button>
+                        <button id="btn-baam-correct" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm transition">Đúng (+15 điểm)</button>
+                        <button id="btn-baam-wrong" type="button" class="px-5 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm transition">Sai (0 điểm)</button>
+                        <button id="btn-baam-next" type="button" class="hidden px-6 py-2.5 rounded-xl bg-amberGold hover:bg-amber-400 text-navy-900 font-extrabold text-sm transition">Tiếp tục →</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GAME 2: KAHOOT SPEED QUIZ -->
+            <div id="game-panel-kahoot" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg p-6 sm:p-8 max-w-4xl mx-auto">
+                <!-- Start View -->
+                <div id="kahoot-start-view" class="text-center py-8">
+                    <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-royal to-purple-600 text-white flex items-center justify-center mx-auto mb-5 shadow-lg animate-float">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-navy-900 mb-2">Kahoot Speed Quiz</h3>
+                    <p class="text-slate-600 max-w-md mx-auto mb-6">Trả lời 8 câu hỏi từ vựng TOEIC thật nhanh trong 15 giây mỗi câu. Đúng liên tiếp để nhận chuỗi thưởng <strong class="text-amber-600">x2, x3</strong>!</p>
+                    <button id="btn-kahoot-start" type="button" class="px-9 py-3.5 rounded-2xl bg-amberGold hover:bg-amber-400 text-navy-900 font-extrabold text-lg shadow-lg transition transform hover:-translate-y-0.5">
+                        Bắt đầu chơi
+                    </button>
+                </div>
+
+                <!-- Active Quiz View -->
+                <div id="kahoot-play-view" class="hidden">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <span class="px-3.5 py-1.5 rounded-xl bg-slate-100 text-navy-900 font-bold text-sm">Câu <span id="kahoot-q-idx">1</span>/8</span>
+                        <span id="kahoot-streak-pill" class="hidden px-3.5 py-1.5 rounded-xl bg-amber-100 text-amber-800 font-extrabold text-sm">🔥 Chuỗi x<span id="kahoot-streak-val">1</span></span>
+                        <span class="px-4 py-1.5 rounded-xl bg-navy-900 text-white font-extrabold text-sm">Điểm: <span id="kahoot-score-val">0</span></span>
+                    </div>
+
+                    <div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden mb-6">
+                        <div id="kahoot-timer-bar" class="h-full timer-gradient rounded-full transition-all duration-100" style="width:100%;"></div>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 text-center mb-6">
+                        <p id="kahoot-time-text" class="text-xs font-extrabold uppercase text-slate-400 mb-1">15s</p>
+                        <h3 id="kahoot-question" class="text-xl sm:text-2xl font-extrabold text-navy-900"></h3>
+                    </div>
+
+                    <div id="kahoot-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                    <p id="kahoot-feedback" class="hidden mt-5 text-center font-extrabold text-lg"></p>
+                </div>
+
+                <!-- Summary View -->
+                <div id="kahoot-end-view" class="hidden text-center py-8 animate-pop-in">
+                    <p class="text-5xl mb-3">🏆</p>
+                    <h3 class="text-3xl font-extrabold text-navy-900">Hoàn thành!</h3>
+                    <p class="text-slate-600 mt-2 text-lg">Tổng điểm của bạn: <strong id="kahoot-final-score" class="text-royal text-2xl">0</strong></p>
+                    <p id="kahoot-final-stats" class="text-sm text-slate-500 mt-1"></p>
+                    <button id="btn-kahoot-replay" type="button" class="mt-6 px-8 py-3 rounded-2xl bg-navy-900 hover:bg-royal text-white font-bold shadow-md transition">Chơi lại</button>
+                </div>
+            </div>
+
+            <!-- GAME 3: HỨNG TỪ RƠI 2D -->
+            <div id="game-panel-catcher" class="hidden bg-white rounded-3xl border border-slate-200 shadow-lg p-5 sm:p-8 max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+                    <div>
+                        <p class="text-xs font-bold uppercase text-royal tracking-wider">Tìm từ tiếng Anh có nghĩa là:</p>
+                        <h3 id="catcher-target-meaning" class="text-2xl sm:text-3xl font-extrabold text-navy-900">Nhấn Bắt đầu</h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <span id="catcher-lives" class="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 font-bold text-sm">❤️❤️❤️</span>
+                        <span class="px-3.5 py-1.5 rounded-xl bg-blue-50 border border-blue-200 text-navy-900 font-extrabold text-sm">Điểm: <span id="catcher-score">0</span></span>
+                        <button id="btn-catcher-start" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition">Bắt đầu</button>
+                        <button id="btn-catcher-pause" type="button" class="hidden px-4 py-2 rounded-xl bg-amberGold hover:bg-amber-400 text-navy-900 font-bold text-sm transition">Tạm dừng</button>
+                    </div>
+                </div>
+
+                <!-- Bounded Game Arena -->
+                <div id="catcher-arena" class="relative w-full h-[360px] rounded-2xl bg-gradient-to-b from-sky-100 via-blue-50 to-indigo-100 border-2 border-blue-200 overflow-hidden shadow-inner">
+                    <div id="catcher-overlay" class="absolute inset-0 z-10 bg-navy-900/65 backdrop-blur-[2px] flex flex-col items-center justify-center text-center text-white p-6">
+                        <h4 class="text-2xl font-extrabold mb-2">Hứng Từ Rơi 2D</h4>
+                        <p class="text-sm text-blue-100 max-w-sm">Chạm vào bong bóng từ tiếng Anh đúng nghĩa tiếng Việt trước khi nó chạm đáy!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= SECTION 5: THÔNG TIN LIÊN HỆ ================= -->
+    <section id="lien-he" class="py-16 md:py-24 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+                <!-- Left Info -->
+                <div class="lg:col-span-5">
+                    <span class="text-royal font-bold text-sm uppercase tracking-wider">Hỗ trợ &amp; Tư vấn</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-navy-900 mt-2 mb-4">Liên hệ &amp; Đăng ký học</h2>
+                    <p class="text-slate-600 leading-relaxed mb-6">
+                        <strong>Thầy Tuấn — TOEIC &amp; Giao tiếp</strong>. Các lớp học được thiết kế tinh gọn, bám sát thực tế dành cho sinh viên cần chuẩn đầu ra và người đi làm muốn giao tiếp, thi TOEIC đạt điểm cao.
+                    </p>
+
+                    <a href="https://zalo.me/0965802335" target="_blank" rel="noopener noreferrer" class="flex items-center gap-4 p-4 rounded-2xl bg-gradient-to-r from-[#0068FF] to-[#0052cc] text-white shadow-lg shadow-blue-500/25 hover:scale-[1.02] transition mb-6">
+                        <div class="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center font-extrabold text-xl shrink-0">Z</div>
+                        <div>
+                            <p class="text-xs text-blue-100 font-medium">Nhắn tin trực tiếp (Phản hồi nhanh nhất)</p>
+                            <p class="text-xl font-extrabold">Zalo: 0965802335</p>
+                        </div>
+                        <svg class="w-6 h-6 ml-auto shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                    </a>
+
+                    <div class="space-y-3 text-slate-700 text-sm sm:text-base">
+                        <p class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-navy-900 font-bold">W</span>
+                            <span>Website: <strong class="text-navy-900">toeictuanh.id.vn</strong></span>
+                        </p>
+                        <p class="flex items-center gap-3">
+                            <span class="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center text-navy-900 font-bold">P</span>
+                            <span>SĐT / Zalo: <strong class="text-navy-900">0965802335</strong></span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Consultation Form -->
+                <div class="lg:col-span-7">
+                    <div class="bg-[#f8fafc] border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+                        <h3 class="text-xl font-extrabold text-navy-900 mb-5">Form đăng ký tư vấn lộ trình</h3>
+                        <form id="contact-form" class="space-y-4" novalidate>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="contact-name" class="block text-sm font-semibold text-slate-700 mb-1.5">Họ tên <span class="text-rose-500">*</span></label>
+                                    <input id="contact-name" type="text" placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-royal focus:border-royal outline-none transition">
+                                </div>
+                                <div>
+                                    <label for="contact-phone" class="block text-sm font-semibold text-slate-700 mb-1.5">Số điện thoại / Zalo <span class="text-rose-500">*</span></label>
+                                    <input id="contact-phone" type="tel" placeholder="Ví dụ: 0912345678" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-royal focus:border-royal outline-none transition">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="contact-goal" class="block text-sm font-semibold text-slate-700 mb-1.5">Mục tiêu điểm TOEIC</label>
+                                <select id="contact-goal" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-royal focus:border-royal outline-none transition">
+                                    <option value="Lấy lại gốc (400 - 450+)">Lấy lại gốc (400 - 450+)</option>
+                                    <option value="Chuẩn đầu ra (500 - 650+)" selected>Chuẩn đầu ra (500 - 650+)</option>
+                                    <option value="Điểm cao (650 - 800+)">Điểm cao (650 - 800+)</option>
+                                    <option value="Giao tiếp tiếng Anh đi làm">Giao tiếp tiếng Anh đi làm</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="contact-note" class="block text-sm font-semibold text-slate-700 mb-1.5">Ghi chú thêm</label>
+                                <textarea id="contact-note" rows="3" placeholder="Trình độ hiện tại hoặc khung giờ rảnh..." class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-royal focus:border-royal outline-none transition resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-navy-900 hover:bg-royal text-white font-bold text-base shadow-md transition">
+                                Gửi thông tin tư vấn
+                            </button>
+                            <div id="contact-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="bg-navy-900 text-slate-300 py-7 border-t border-navy-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm">
+            <p class="font-medium">&copy; 2027 TOEIC Thầy Tuấn (toeictuanh.id.vn).</p>
+        </div>
+    </footer>
+
+    <!-- ================= ALL JAVASCRIPT (CLEAN & SINGLE SCRIPT) ================= -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            /* ==================== 1. HELPERS: SOUND & CONFETTI ==================== */
+            let soundEnabled = true;
+            let audioCtx = null;
+
+            function playSound(type) {
+                if (!soundEnabled) return;
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!audioCtx) audioCtx = new AudioContextClass();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    const now = audioCtx.currentTime;
+
+                    if (type === 'correct') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(523.25, now);
+                        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                        osc.start(now);
+                        osc.stop(now + 0.24);
+                    } else if (type === 'wrong') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.exponentialRampToValueAtTime(130, now + 0.2);
+                        gain.gain.setValueAtTime(0.11, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                        osc.start(now);
+                        osc.stop(now + 0.22);
+                    } else if (type === 'win') {
+                        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                            const o = audioCtx.createOscillator();
+                            const g = audioCtx.createGain();
+                            o.connect(g);
+                            g.connect(audioCtx.destination);
+                            o.frequency.setValueAtTime(freq, now + i * 0.08);
+                            g.gain.setValueAtTime(0.12, now + i * 0.08);
+                            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.25);
+                            o.start(now + i * 0.08);
+                            o.stop(now + i * 0.08 + 0.25);
+                        });
+                    } else {
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(420, now);
+                        gain.gain.setValueAtTime(0.07, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                        osc.start(now);
+                        osc.stop(now + 0.07);
+                    }
+                } catch (err) {
+                    // Safe fallback when Web Audio is restricted
+                }
+            }
+
+            // Pure Canvas Confetti
+            const confettiCanvas = document.getElementById('confetti-canvas');
+            const confettiCtx = confettiCanvas.getContext('2d');
+            let confettiParticles = [];
+            let confettiRaf = null;
+
+            function resizeConfettiCanvas() {
+                confettiCanvas.width = window.innerWidth;
+                confettiCanvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeConfettiCanvas);
+            resizeConfettiCanvas();
+
+            function fireConfetti() {
+                const colors = ['#f59e0b', '#1e40af', '#10b981', '#ef4444', '#8b5cf6', '#06b6d4'];
+                for (let i = 0; i < 65; i++) {
+                    confettiParticles.push({
+                        x: Math.random() * confettiCanvas.width,
+                        y: -10 - Math.random() * 80,
+                        w: 7 + Math.random() * 6,
+                        h: 5 + Math.random() * 5,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        vx: (Math.random() - 0.5) * 5,
+                        vy: 3 + Math.random() * 4,
+                        angle: Math.random() * 360,
+                        vAngle: (Math.random() - 0.5) * 10
+                    });
+                }
+                if (!confettiRaf) updateConfetti();
+            }
+
+            function updateConfetti() {
+                confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+                confettiParticles.forEach((p) => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.angle += p.vAngle;
+                    confettiCtx.save();
+                    confettiCtx.translate(p.x, p.y);
+                    confettiCtx.rotate((p.angle * Math.PI) / 180);
+                    confettiCtx.fillStyle = p.color;
+                    confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    confettiCtx.restore();
+                });
+                confettiParticles = confettiParticles.filter((p) => p.y < confettiCanvas.height + 20);
+                if (confettiParticles.length > 0) {
+                    confettiRaf = requestAnimationFrame(updateConfetti);
+                } else {
+                    confettiRaf = null;
+                }
+            }
+
+            // Sound Toggle UI
+            const btnSoundToggle = document.getElementById('btn-sound-toggle');
+            const soundIconOn = document.getElementById('sound-icon-on');
+            const soundIconOff = document.getElementById('sound-icon-off');
+            const soundLabel = document.getElementById('sound-label');
+
+            btnSoundToggle.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundIconOn.classList.toggle('hidden', !soundEnabled);
+                soundIconOff.classList.toggle('hidden', soundEnabled);
+                soundLabel.textContent = soundEnabled ? 'Âm: BẬT' : 'Âm: TẮT';
+                if (soundEnabled) playSound('click');
+            });
+
+            /* ==================== 2. MOBILE MENU ==================== */
+            const btnMobileMenu = document.getElementById('btn-mobile-menu');
+            const mobileMenu = document.getElementById('mobile-menu');
+            btnMobileMenu.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            /* ==================== 3. STUDENT LIGHTBOX ==================== */
+            const lightboxModal = document.getElementById('lightbox-modal');
+            const lightboxContent = document.getElementById('lightbox-content');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const btnCloseLightbox = document.getElementById('btn-close-lightbox');
+
+            document.querySelectorAll('.student-msg-frame').forEach((frame) => {
+                frame.addEventListener('click', () => {
+                    const img = frame.querySelector('img');
+                    lightboxCaption.textContent = frame.dataset.caption || '';
+                    if (img) {
+                        lightboxContent.innerHTML = `<img src="${img.src}" alt="${img.alt}" class="max-h-[70vh] w-auto rounded-xl object-contain" />`;
+                    } else {
+                        lightboxContent.innerHTML = `<div class="text-slate-500 text-sm p-6"><p class="font-bold text-navy-900 mb-1">Chưa có ảnh tin nhắn</p><p>Hãy thay thẻ placeholder trong code bằng thẻ <code>&lt;img src="..." /&gt;</code> để hiển thị ảnh tin nhắn thật tại đây.</p></div>`;
+                    }
+                    lightboxModal.classList.remove('hidden');
+                });
+            });
+            btnCloseLightbox.addEventListener('click', () => lightboxModal.classList.add('hidden'));
+            lightboxModal.addEventListener('click', (e) => {
+                if (e.target === lightboxModal) lightboxModal.classList.add('hidden');
+            });
+
+            /* ==================== 4. VOCABULARY DATA & FLASHCARD 3D ==================== */
+            const vocabData = [
+                // Office Tasks (6)
+                { word: 'finish', pos: '(v) • động từ', ipa: '/ˈfɪn.ɪʃ/', meaning: 'hoàn thành', topic: 'office', topicLabel: 'Office Tasks', ex1: 'Please finish the report before 5 PM.', ex2: 'She just finished checking the emails.' },
+                { word: 'send', pos: '(v) • động từ', ipa: '/send/', meaning: 'gửi đi', topic: 'office', topicLabel: 'Office Tasks', ex1: 'I will send you the invoice this afternoon.', ex2: 'Did you send the updated file to Mark?' },
+                { word: 'receive', pos: '(v) • động từ', ipa: '/rɪˈsiːv/', meaning: 'nhận được', topic: 'office', topicLabel: 'Office Tasks', ex1: 'We received your application yesterday.', ex2: 'Clients will receive a confirmation email.' },
+                { word: 'type', pos: '(v) • động từ', ipa: '/taɪp/', meaning: 'đánh máy', topic: 'office', topicLabel: 'Office Tasks', ex1: 'She can type very fast without errors.', ex2: 'Please type your password to log in.' },
+                { word: 'arrive', pos: '(v) • động từ', ipa: '/əˈraɪv/', meaning: 'đến nơi', topic: 'office', topicLabel: 'Office Tasks', ex1: 'The manager will arrive at the office soon.', ex2: 'The shipment arrived ahead of schedule.' },
+                { word: 'travel', pos: '(v) • động từ', ipa: '/ˈtræv.əl/', meaning: 'đi công tác / di chuyển', topic: 'office', topicLabel: 'Office Tasks', ex1: 'He often travels abroad for meetings.', ex2: 'Staff may travel by train to the conference.' },
+                // Business & Travel (6)
+                { word: 'schedule', pos: '(n/v) • danh / động từ', ipa: '/ˈskedʒ.uːl/', meaning: 'lịch trình / lên lịch', topic: 'business', topicLabel: 'Business & Travel', ex1: 'Let us schedule a meeting for Monday.', ex2: 'Her travel schedule is very tight this week.' },
+                { word: 'confirm', pos: '(v) • động từ', ipa: '/kənˈfɜːrm/', meaning: 'xác nhận', topic: 'business', topicLabel: 'Business & Travel', ex1: 'Please confirm your hotel reservation.', ex2: 'The flight time has been confirmed.' },
+                { word: 'department', pos: '(n) • danh từ', ipa: '/dɪˈpɑːrt.mənt/', meaning: 'phòng ban', topic: 'business', topicLabel: 'Business & Travel', ex1: 'She works in the marketing department.', ex2: 'Every department must submit a budget.' },
+                { word: 'deadline', pos: '(n) • danh từ', ipa: '/ˈded.laɪn/', meaning: 'hạn chót', topic: 'business', topicLabel: 'Business & Travel', ex1: 'The deadline for this project is Friday.', ex2: 'We worked overtime to meet the deadline.' },
+                { word: 'invoice', pos: '(n) • danh từ', ipa: '/ˈɪn.vɔɪs/', meaning: 'hóa đơn', topic: 'business', topicLabel: 'Business & Travel', ex1: 'Please attach the invoice to your email.', ex2: 'Accounting paid the invoice yesterday.' },
+                { word: 'available', pos: '(adj) • tính từ', ipa: '/əˈveɪ.lə.bəl/', meaning: 'có sẵn / rảnh', topic: 'business', topicLabel: 'Business & Travel', ex1: 'Are you available for a call at 2 PM?', ex2: 'Free parking is available for all guests.' }
+            ];
+
+            let currentTopic = 'all';
+            let filteredVocab = [...vocabData];
+            let currentIdx = 0;
+            let masteredSet = new Set();
+
+            try {
+                const saved = JSON.parse(localStorage.getItem('toeic_tuan_mastered') || '[]');
+                if (Array.isArray(saved)) masteredSet = new Set(saved);
+            } catch (e) {
+                masteredSet = new Set();
+            }
+
+            function saveMastered() {
+                try {
+                    localStorage.setItem('toeic_tuan_mastered', JSON.stringify([...masteredSet]));
+                } catch (e) {}
+            }
+
+            function speakWord(text) {
+                try {
+                    if ('speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(text);
+                        utter.lang = 'en-US';
+                        utter.rate = 0.92;
+                        window.speechSynthesis.speak(utter);
+                    }
+                } catch (e) {
+                    // Safe fallback
+                }
+            }
+
+            const flashcard = document.getElementById('flashcard');
+            const fcTopicBadge = document.getElementById('fc-topic-badge');
+            const fcMasteredBadge = document.getElementById('fc-mastered-badge');
+            const fcWord = document.getElementById('fc-word');
+            const fcWordSmall = document.getElementById('fc-word-small');
+            const fcPos = document.getElementById('fc-pos');
+            const fcIpa = document.getElementById('fc-ipa');
+            const fcMeaning = document.getElementById('fc-meaning');
+            const fcEx1 = document.getElementById('fc-ex1');
+            const fcEx2 = document.getElementById('fc-ex2');
+            const fcProgress = document.getElementById('fc-progress');
+            const btnFcMaster = document.getElementById('btn-fc-master');
+            const masteredCountEl = document.getElementById('vocab-mastered-count');
+            const totalAllEl = document.getElementById('vocab-total-all');
+            const vocabListPanel = document.getElementById('vocab-list-panel');
+
+            totalAllEl.textContent = vocabData.length;
+
+            function renderFlashcard() {
+                if (filteredVocab.length === 0) return;
+                if (currentIdx >= filteredVocab.length) currentIdx = 0;
+                const item = filteredVocab[currentIdx];
+
+                flashcard.classList.remove('is-flipped');
+                fcTopicBadge.textContent = item.topicLabel;
+                fcWord.textContent = item.word;
+                fcWordSmall.textContent = item.word;
+                fcPos.textContent = item.pos;
+                fcIpa.textContent = item.ipa;
+                fcMeaning.textContent = item.meaning;
+                fcEx1.textContent = item.ex1;
+                fcEx2.textContent = item.ex2;
+                fcProgress.textContent = `${currentIdx + 1} / ${filteredVocab.length}`;
+
+                const isMastered = masteredSet.has(item.word);
+                fcMasteredBadge.classList.toggle('hidden', !isMastered);
+                btnFcMaster.textContent = isMastered ? 'Bỏ đánh dấu đã thuộc' : 'Đánh dấu đã thuộc';
+                btnFcMaster.className = isMastered
+                    ? 'px-5 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition'
+                    : 'px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition';
+
+                masteredCountEl.textContent = masteredSet.size;
+                renderVocabList();
+            }
+
+            function renderVocabList() {
+                vocabListPanel.innerHTML = '';
+                filteredVocab.forEach((item, idx) => {
+                    const isMastered = masteredSet.has(item.word);
+                    const card = document.createElement('div');
+                    card.className = `p-4 rounded-2xl border ${idx === currentIdx ? 'border-royal bg-blue-50/70' : 'border-slate-200 bg-white'} hover:border-royal transition flex items-start justify-between gap-3 cursor-pointer`;
+                    card.innerHTML = `
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-navy-900 text-base">${item.word}</span>
+                                ${isMastered ? '<span class="text-xs text-emerald-600 font-bold">✓</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-500">${item.ipa}</p>
+                            <p class="text-sm font-semibold text-royal mt-1">${item.meaning}</p>
+                        </div>
+                        <button type="button" class="speak-mini shrink-0 w-9 h-9 rounded-full bg-slate-100 hover:bg-amberGold/30 flex items-center justify-center text-navy-900" title="Nghe phát âm">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07"/></svg>
+                        </button>
+                    `;
+                    card.addEventListener('click', (e) => {
+                        if (e.target.closest('.speak-mini')) {
+                            e.stopPropagation();
+                            speakWord(item.word);
+                            return;
+                        }
+                        currentIdx = idx;
+                        renderFlashcard();
+                        flashcard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    });
+                    vocabListPanel.appendChild(card);
+                });
+            }
+
+            // Flashcard interactions
+            flashcard.addEventListener('click', (e) => {
+                if (e.target.closest('#btn-fc-speak')) return;
+                flashcard.classList.toggle('is-flipped');
+                playSound('click');
+            });
+            document.getElementById('btn-fc-flip').addEventListener('click', () => {
+                flashcard.classList.toggle('is-flipped');
+                playSound('click');
+            });
+            document.getElementById('btn-fc-speak').addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakWord(filteredVocab[currentIdx].word);
+            });
+            document.getElementById('btn-fc-prev').addEventListener('click', () => {
+                currentIdx = (currentIdx - 1 + filteredVocab.length) % filteredVocab.length;
+                playSound('click');
+                renderFlashcard();
+            });
+            document.getElementById('btn-fc-next').addEventListener('click', () => {
+                currentIdx = (currentIdx + 1) % filteredVocab.length;
+                playSound('click');
+                renderFlashcard();
+            });
+            btnFcMaster.addEventListener('click', () => {
+                const word = filteredVocab[currentIdx].word;
+                if (masteredSet.has(word)) {
+                    masteredSet.delete(word);
+                } else {
+                    masteredSet.add(word);
+                    playSound('correct');
+                }
+                saveMastered();
+                renderFlashcard();
+            });
+
+            document.getElementById('btn-toggle-vocab-list').addEventListener('click', (e) => {
+                const isHidden = vocabListPanel.classList.toggle('hidden');
+                e.currentTarget.textContent = isHidden ? 'Hiện danh sách từ vựng' : 'Ẩn danh sách từ vựng';
+            });
+
+            document.querySelectorAll('.vocab-filter-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    currentTopic = btn.dataset.topic;
+                    filteredVocab = currentTopic === 'all'
+                        ? [...vocabData]
+                        : vocabData.filter((v) => v.topic === currentTopic);
+                    currentIdx = 0;
+
+                    document.querySelectorAll('.vocab-filter-btn').forEach((b) => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'vocab-filter-btn px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-white shadow-sm transition'
+                            : 'vocab-filter-btn px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-navy-900 transition';
+                    });
+                    renderFlashcard();
+                });
+            });
+
+            renderFlashcard();
+
+            /* ==================== 5. MINI-GAME TAB MANAGER ==================== */
+            const gamePanels = {
+                baam: document.getElementById('game-panel-baam'),
+                kahoot: document.getElementById('game-panel-kahoot'),
+                catcher: document.getElementById('game-panel-catcher')
+            };
+
+            function stopAllGameLoops() {
+                clearInterval(kahootTimerId);
+                clearTimeout(kahootNextTimeout);
+                stopCatcherGame();
+            }
+
+            document.querySelectorAll('.game-tab-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const target = btn.dataset.game;
+                    stopAllGameLoops();
+                    playSound('click');
+
+                    document.querySelectorAll('.game-tab-btn').forEach((b) => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'game-tab-btn px-5 py-3 rounded-2xl text-sm font-extrabold bg-navy-900 text-white shadow-md transition'
+                            : 'game-tab-btn px-5 py-3 rounded-2xl text-sm font-extrabold bg-white text-slate-700 border border-slate-200 hover:border-royal transition';
+                    });
+
+                    Object.keys(gamePanels).forEach((key) => {
+                        gamePanels[key].classList.toggle('hidden', key !== target);
+                    });
+                });
+            });
+
+            /* ==================== 6. GAME 1: ĐẤU TRƯỜNG BAAMBOOZLE ==================== */
+            let baamTurn = 'A';
+            let baamScores = { A: 0, B: 0 };
+            let baamTiles = [];
+
+            const baamGrid = document.getElementById('baam-grid');
+            const baamStage = document.getElementById('baam-stage');
+            const baamStageBadge = document.getElementById('baam-stage-badge');
+            const baamStageTitle = document.getElementById('baam-stage-title');
+            const baamStageAnswer = document.getElementById('baam-stage-answer');
+            const btnBaamReveal = document.getElementById('btn-baam-reveal');
+            const btnBaamCorrect = document.getElementById('btn-baam-correct');
+            const btnBaamWrong = document.getElementById('btn-baam-wrong');
+            const btnBaamNext = document.getElementById('btn-baam-next');
+
+            function updateBaamScoreUI() {
+                document.getElementById('baam-score-a').textContent = baamScores.A;
+                document.getElementById('baam-score-b').textContent = baamScores.B;
+                document.getElementById('baam-turn-pill').textContent = `Lượt: Đội ${baamTurn}`;
+                document.getElementById('baam-turn-pill-mobile').textContent = `Lượt: Đội ${baamTurn}`;
+
+                const cardA = document.getElementById('baam-card-a');
+                const cardB = document.getElementById('baam-card-b');
+                if (baamTurn === 'A') {
+                    cardA.className = 'p-4 rounded-2xl border-4 border-royal bg-blue-50 text-center transition scale-[1.02]';
+                    cardB.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-rose-50/70 text-center transition opacity-80';
+                } else {
+                    cardB.className = 'p-4 rounded-2xl border-4 border-rose-500 bg-rose-50 text-center transition scale-[1.02]';
+                    cardA.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-blue-50/70 text-center transition opacity-80';
+                }
+            }
+
+            function initBaamboozle() {
+                baamTurn = 'A';
+                baamScores = { A: 0, B: 0 };
+                baamStage.classList.add('hidden');
+
+                const questions = [
+                    { type: 'q', text: 'Từ "deadline" có nghĩa tiếng Việt là gì?', answer: 'hạn chót' },
+                    { type: 'q', text: 'Từ "confirm" có nghĩa tiếng Việt là gì?', answer: 'xác nhận' },
+                    { type: 'q', text: 'Từ "invoice" có nghĩa tiếng Việt là gì?', answer: 'hóa đơn' },
+                    { type: 'q', text: 'Điền từ đúng: "Please ___ the report before 5 PM." (finish / invoice)', answer: 'finish' }
+                ];
+                const powers = [
+                    { type: 'power', text: '🎁 May mắn! Cộng ngay +20 điểm!', run: () => { baamScores[baamTurn] += 20; } },
+                    { type: 'power', text: '🏴‍☠️ Cướp 10 điểm của đội bạn!', run: () => {
+                        const other = baamTurn === 'A' ? 'B' : 'A';
+                        const steal = Math.min(10, baamScores[other]);
+                        baamScores[other] -= steal;
+                        baamScores[baamTurn] += steal;
+                    }},
+                    { type: 'power', text: '🔄 Đổi điểm giữa 2 đội!', run: () => {
+                        const tmp = baamScores.A;
+                        baamScores.A = baamScores.B;
+                        baamScores.B = tmp;
+                    }},
+                    { type: 'power', text: '😅 Rất tiếc! Bị trừ 10 điểm!', run: () => { baamScores[baamTurn] = Math.max(0, baamScores[baamTurn] - 10); } }
+                ];
+
+                baamTiles = [...questions, ...powers].sort(() => Math.random() - 0.5);
+                const tileColors = [
+                    'from-navy-900 to-royal',
+                    'from-amber-500 to-orange-500',
+                    'from-emerald-500 to-teal-600',
+                    'from-indigo-600 to-purple-600'
+                ];
+
+                baamGrid.innerHTML = '';
+                baamTiles.forEach((tile, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `baam-tile h-24 sm:h-28 rounded-2xl bg-gradient-to-br ${tileColors[idx % tileColors.length]} text-white font-extrabold text-3xl shadow-md flex items-center justify-center`;
+                    btn.textContent = idx + 1;
+                    btn.addEventListener('click', () => openBaamTile(idx, btn));
+                    baamGrid.appendChild(btn);
+                });
+                updateBaamScoreUI();
+            }
+
+            function openBaamTile(idx, btn) {
+                btn.disabled = true;
+                btn.className = 'h-24 sm:h-28 rounded-2xl bg-slate-200 border border-slate-300 text-slate-400 font-bold text-2xl flex items-center justify-center';
+                btn.textContent = '✓';
+
+                const tile = baamTiles[idx];
+                baamStage.classList.remove('hidden');
+                baamStageAnswer.classList.add('hidden');
+
+                if (tile.type === 'power') {
+                    baamStageBadge.textContent = 'Ô BẤT NGỜ';
+                    baamStageTitle.textContent = tile.text;
+                    tile.run();
+                    updateBaamScoreUI();
+                    playSound('win');
+                    fireConfetti();
+                    btnBaamReveal.classList.add('hidden');
+                    btnBaamCorrect.classList.add('hidden');
+                    btnBaamWrong.classList.add('hidden');
+                    btnBaamNext.classList.remove('hidden');
+                } else {
+                    baamStageBadge.textContent = `CÂU HỎI — ĐỘI ${baamTurn}`;
+                    baamStageTitle.textContent = tile.text;
+                    baamStageAnswer.textContent = `Đáp án: ${tile.answer}`;
+                    playSound('click');
+                    btnBaamReveal.classList.remove('hidden');
+                    btnBaamCorrect.classList.remove('hidden');
+                    btnBaamWrong.classList.remove('hidden');
+                    btnBaamNext.classList.add('hidden');
+                }
+            }
+
+            btnBaamReveal.addEventListener('click', () => {
+                baamStageAnswer.classList.remove('hidden');
+                playSound('click');
+            });
+            btnBaamCorrect.addEventListener('click', () => {
+                baamScores[baamTurn] += 15;
+                updateBaamScoreUI();
+                playSound('correct');
+                fireConfetti();
+                baamStage.classList.add('hidden');
+                baamTurn = baamTurn === 'A' ? 'B' : 'A';
+                updateBaamScoreUI();
+            });
+            btnBaamWrong.addEventListener('click', () => {
+                playSound('wrong');
+                baamStage.classList.add('hidden');
+                baamTurn = baamTurn === 'A' ? 'B' : 'A';
+                updateBaamScoreUI();
+            });
+            btnBaamNext.addEventListener('click', () => {
+                baamStage.classList.add('hidden');
+                baamTurn = baamTurn === 'A' ? 'B' : 'A';
+                updateBaamScoreUI();
+            });
+            document.getElementById('btn-baam-reset').addEventListener('click', initBaamboozle);
+            document.getElementById('btn-baam-reset-mobile').addEventListener('click', initBaamboozle);
+            initBaamboozle();
+
+            /* ==================== 7. GAME 2: KAHOOT SPEED QUIZ ==================== */
+            const kahootQuestions = [
+                { q: '"finish" có nghĩa là gì?', opts: ['hoàn thành', 'xác nhận', 'đánh máy', 'hóa đơn'], ans: 0 },
+                { q: '"department" có nghĩa là gì?', opts: ['hạn chót', 'phòng ban', 'lịch trình', 'đi công tác'], ans: 1 },
+                { q: '"receive" có nghĩa là gì?', opts: ['gửi đi', 'đến nơi', 'nhận được', 'có sẵn'], ans: 2 },
+                { q: '"available" có nghĩa là gì?', opts: ['hóa đơn', 'xác nhận', 'đánh máy', 'có sẵn / rảnh'], ans: 3 },
+                { q: 'We must meet the ___ this Friday.', opts: ['deadline', 'invoice', 'arrive', 'type'], ans: 0 },
+                { q: 'Please ___ your flight reservation.', opts: ['travel', 'confirm', 'finish', 'receive'], ans: 1 },
+                { q: '"schedule" có nghĩa là gì?', opts: ['gửi đi', 'hóa đơn', 'lịch trình', 'đến nơi'], ans: 2 },
+                { q: 'She can ___ 60 words per minute.', opts: ['confirm', 'arrive', 'department', 'type'], ans: 3 }
+            ];
+
+            let kahootIdx = 0;
+            let kahootScore = 0;
+            let kahootStreak = 0;
+            let kahootCorrectCount = 0;
+            let kahootTimeLeft = 15;
+            let kahootTimerId = null;
+            let kahootNextTimeout = null;
+
+            const kahootStyles = [
+                { bg: 'bg-rose-500 hover:bg-rose-600', shape: '▲' },
+                { bg: 'bg-blue-600 hover:bg-blue-700', shape: '◆' },
+                { bg: 'bg-amber-500 hover:bg-amber-600', shape: '●' },
+                { bg: 'bg-emerald-500 hover:bg-emerald-600', shape: '■' }
+            ];
+
+            function startKahoot() {
+                clearInterval(kahootTimerId);
+                clearTimeout(kahootNextTimeout);
+                kahootIdx = 0;
+                kahootScore = 0;
+                kahootStreak = 0;
+                kahootCorrectCount = 0;
+
+                document.getElementById('kahoot-start-view').classList.add('hidden');
+                document.getElementById('kahoot-end-view').classList.add('hidden');
+                document.getElementById('kahoot-play-view').classList.remove('hidden');
+                loadKahootQuestion();
+            }
+
+            function loadKahootQuestion() {
+                if (kahootIdx >= kahootQuestions.length) {
+                    clearInterval(kahootTimerId);
+                    document.getElementById('kahoot-play-view').classList.add('hidden');
+                    document.getElementById('kahoot-end-view').classList.remove('hidden');
+                    document.getElementById('kahoot-final-score').textContent = kahootScore;
+                    document.getElementById('kahoot-final-stats').textContent = `Trả lời đúng ${kahootCorrectCount}/${kahootQuestions.length} câu`;
+                    playSound('win');
+                    fireConfetti();
+                    return;
+                }
+
+                const q = kahootQuestions[kahootIdx];
+                document.getElementById('kahoot-q-idx').textContent = kahootIdx + 1;
+                document.getElementById('kahoot-score-val').textContent = kahootScore;
+                document.getElementById('kahoot-question').textContent = q.q;
+                document.getElementById('kahoot-feedback').classList.add('hidden');
+
+                const streakPill = document.getElementById('kahoot-streak-pill');
+                streakPill.classList.toggle('hidden', kahootStreak < 2);
+                document.getElementById('kahoot-streak-val').textContent = kahootStreak >= 3 ? '3' : '2';
+
+                const optsContainer = document.getElementById('kahoot-options');
+                optsContainer.innerHTML = '';
+                q.opts.forEach((opt, i) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = `${kahootStyles[i].bg} text-white font-extrabold p-5 rounded-2xl shadow-md flex items-center gap-3 text-left text-base sm:text-lg transition active:scale-95`;
+                    b.innerHTML = `<span class="text-xl opacity-90">${kahootStyles[i].shape}</span><span>${opt}</span>`;
+                    b.addEventListener('click', () => handleKahootAnswer(i, b));
+                    optsContainer.appendChild(b);
+                });
+
+                kahootTimeLeft = 15;
+                const bar = document.getElementById('kahoot-timer-bar');
+                const timeText = document.getElementById('kahoot-time-text');
+                bar.style.width = '100%';
+                timeText.textContent = '15s';
+
+                clearInterval(kahootTimerId);
+                kahootTimerId = setInterval(() => {
+                    kahootTimeLeft = Math.max(0, kahootTimeLeft - 0.1);
+                    bar.style.width = `${(kahootTimeLeft / 15) * 100}%`;
+                    timeText.textContent = `${Math.ceil(kahootTimeLeft)}s`;
+                    if (kahootTimeLeft <= 0) {
+                        clearInterval(kahootTimerId);
+                        handleKahootAnswer(-1, null);
+                    }
+                }, 100);
+            }
+
+            function handleKahootAnswer(choiceIdx, clickedBtn) {
+                clearInterval(kahootTimerId);
+                const q = kahootQuestions[kahootIdx];
+                const feedback = document.getElementById('kahoot-feedback');
+                const allBtns = document.getElementById('kahoot-options').querySelectorAll('button');
+                allBtns.forEach((b) => { b.disabled = true; });
+
+                if (choiceIdx === q.ans) {
+                    kahootStreak++;
+                    kahootCorrectCount++;
+                    const mult = kahootStreak >= 3 ? 3 : kahootStreak === 2 ? 2 : 1;
+                    const points = Math.round((100 + kahootTimeLeft * 10) * mult);
+                    kahootScore += points;
+                    playSound('correct');
+                    fireConfetti();
+                    if (clickedBtn) clickedBtn.classList.add('ring-4', 'ring-emerald-300', 'animate-pop-in');
+                    feedback.textContent = `Chính xác! +${points} điểm (x${mult})`;
+                    feedback.className = 'mt-5 text-center font-extrabold text-lg text-emerald-600 animate-pop-in';
+                } else {
+                    kahootStreak = 0;
+                    playSound('wrong');
+                    if (clickedBtn) clickedBtn.classList.add('animate-shake', 'opacity-70');
+                    feedback.textContent = `Chưa đúng! Đáp án là: ${q.opts[q.ans]}`;
+                    feedback.className = 'mt-5 text-center font-extrabold text-lg text-rose-600 animate-pop-in';
+                }
+
+                document.getElementById('kahoot-score-val').textContent = kahootScore;
+                kahootIdx++;
+                kahootNextTimeout = setTimeout(loadKahootQuestion, 1150);
+            }
+
+            document.getElementById('btn-kahoot-start').addEventListener('click', startKahoot);
+            document.getElementById('btn-kahoot-replay').addEventListener('click', startKahoot);
+
+            /* ==================== 8. GAME 3: HỨNG TỪ RƠI 2D ==================== */
+            const catcherArena = document.getElementById('catcher-arena');
+            const catcherOverlay = document.getElementById('catcher-overlay');
+            const catcherTargetEl = document.getElementById('catcher-target-meaning');
+            const catcherScoreEl = document.getElementById('catcher-score');
+            const catcherLivesEl = document.getElementById('catcher-lives');
+            const btnCatcherStart = document.getElementById('btn-catcher-start');
+            const btnCatcherPause = document.getElementById('btn-catcher-pause');
+
+            let catcherRunning = false;
+            let catcherPaused = false;
+            let catcherScore = 0;
+            let catcherLives = 3;
+            let catcherTarget = null;
+            let catcherSpawnTimer = null;
+            let catcherRafId = null;
+            let activeBubbles = [];
+
+            function clearCatcherBubbles() {
+                activeBubbles.forEach((b) => b.el.remove());
+                activeBubbles = [];
+            }
+
+            function stopCatcherGame() {
+                catcherRunning = false;
+                catcherPaused = false;
+                clearInterval(catcherSpawnTimer);
+                cancelAnimationFrame(catcherRafId);
+                catcherSpawnTimer = null;
+                catcherRafId = null;
+                btnCatcherPause.classList.add('hidden');
+            }
+
+            function pickNewCatcherTarget() {
+                catcherTarget = vocabData[Math.floor(Math.random() * vocabData.length)];
+                catcherTargetEl.textContent = catcherTarget.meaning;
+            }
+
+            function spawnCatcherBubble() {
+                if (!catcherRunning || catcherPaused || !catcherTarget) return;
+                const isTarget = Math.random() < 0.45;
+                const item = isTarget ? catcherTarget : vocabData[Math.floor(Math.random() * vocabData.length)];
+                const colors = ['bg-royal', 'bg-amber-500', 'bg-emerald-600', 'bg-purple-600', 'bg-rose-500'];
+
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.className = `falling-bubble px-4 py-2 rounded-full text-white font-extrabold text-sm shadow-lg ${colors[Math.floor(Math.random() * colors.length)]}`;
+                el.textContent = item.word;
+                const maxLeft = Math.max(10, catcherArena.clientWidth - 115);
+                const x = 10 + Math.random() * maxLeft;
+                el.style.left = `${x}px`;
+                el.style.top = '-44px';
+
+                const bubbleObj = {
+                    el,
+                    y: -44,
+                    speed: 1.15 + Math.min(1.6, catcherScore / 180) + Math.random() * 0.45,
+                    word: item.word
+                };
+
+                el.addEventListener('click', () => {
+                    if (!catcherRunning || catcherPaused) return;
+                    el.remove();
+                    activeBubbles = activeBubbles.filter((b) => b !== bubbleObj);
+                    if (bubbleObj.word === catcherTarget.word) {
+                        catcherScore += 15;
+                        catcherScoreEl.textContent = catcherScore;
+                        playSound('correct');
+                        fireConfetti();
+                        pickNewCatcherTarget();
+                    } else {
+                        loseCatcherLife();
+                    }
+                });
+
+                catcherArena.appendChild(el);
+                activeBubbles.push(bubbleObj);
+            }
+
+            function loseCatcherLife() {
+                catcherLives = Math.max(0, catcherLives - 1);
+                catcherLivesEl.textContent = catcherLives > 0 ? '❤️'.repeat(catcherLives) : '0';
+                playSound('wrong');
+                if (catcherLives <= 0) {
+                    stopCatcherGame();
+                    catcherOverlay.classList.remove('hidden');
+                    catcherOverlay.innerHTML = `<h4 class="text-2xl font-extrabold mb-1">Kết thúc!</h4><p class="text-blue-100 text-sm mb-3">Tổng điểm: <strong class="text-amberGold text-lg">${catcherScore}</strong></p>`;
+                    btnCatcherStart.textContent = 'Chơi lại';
+                }
+            }
+
+            function loopCatcher() {
+                if (!catcherRunning) return;
+                if (!catcherPaused) {
+                    const arenaHeight = catcherArena.clientHeight;
+                    for (let i = activeBubbles.length - 1; i >= 0; i--) {
+                        const b = activeBubbles[i];
+                        b.y += b.speed;
+                        b.el.style.top = `${b.y}px`;
+                        if (b.y > arenaHeight) {
+                            b.el.remove();
+                            activeBubbles.splice(i, 1);
+                            if (catcherTarget && b.word === catcherTarget.word) {
+                                loseCatcherLife();
+                            }
+                        }
+                    }
+                }
+                catcherRafId = requestAnimationFrame(loopCatcher);
+            }
+
+            function startCatcherGame() {
+                stopCatcherGame();
+                clearCatcherBubbles();
+                catcherRunning = true;
+                catcherPaused = false;
+                catcherScore = 0;
+                catcherLives = 3;
+                catcherScoreEl.textContent = '0';
+                catcherLivesEl.textContent = '❤️❤️❤️';
+                catcherOverlay.classList.add('hidden');
+                btnCatcherStart.textContent = 'Chơi lại';
+                btnCatcherPause.textContent = 'Tạm dừng';
+                btnCatcherPause.classList.remove('hidden');
+
+                pickNewCatcherTarget();
+                spawnCatcherBubble();
+                catcherSpawnTimer = setInterval(spawnCatcherBubble, 1250);
+                catcherRafId = requestAnimationFrame(loopCatcher);
+            }
+
+            btnCatcherStart.addEventListener('click', startCatcherGame);
+            btnCatcherPause.addEventListener('click', () => {
+                if (!catcherRunning) return;
+                catcherPaused = !catcherPaused;
+                btnCatcherPause.textContent = catcherPaused ? 'Tiếp tục' : 'Tạm dừng';
+            });
+
+            /* ==================== 9. CONTACT FORM ==================== */
+            const contactForm = document.getElementById('contact-form');
+            const contactFeedback = document.getElementById('contact-feedback');
+
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('contact-name').value.trim();
+                const phone = document.getElementById('contact-phone').value.trim();
+
+                if (!name || !phone) {
+                    contactFeedback.textContent = 'Vui lòng nhập đầy đủ Họ tên và Số điện thoại / Zalo.';
+                    contactFeedback.className = 'p-4 rounded-xl text-sm font-semibold bg-rose-50 text-rose-700 border border-rose-200';
+                    return;
+                }
+
+                contactFeedback.textContent = `Cảm ơn ${name}! Thầy Tuấn đã ghi nhận thông tin và sẽ liên hệ qua Zalo (${phone}) sớm nhất.`;
+                contactFeedback.className = 'p-4 rounded-xl text-sm font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+                playSound('correct');
+                contactForm.reset();
+            });
+        });
+    </script>
+</body>
+</html>
